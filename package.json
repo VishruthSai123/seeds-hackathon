@@ -1,0 +1,9 @@
+{
+  "name": "seeds-narration-core",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "node --experimental-strip-types demo/narration-demo.ts"
+  },
+  "engines": { "node": ">=24" }
+}
