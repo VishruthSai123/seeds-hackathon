@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "demo": "node --experimental-strip-types demo/narration-demo.ts"
+    "demo": "node --experimental-strip-types demo/narration-demo.ts",
+    "verify": "node --experimental-strip-types scripts/verify-narration.ts && node --experimental-strip-types scripts/verify-tracker.ts"
   },
   "engines": { "node": ">=24" }
 }

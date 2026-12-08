@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="brand/seeds-readme-banner.png" alt="Seeds — your own team of AI agents, in a chat app" width="100%" />
+<img src="brand/seeds-readme-banner.png" alt="Seeds - your own team of AI agents, in a chat app" width="100%" />
 
 **Your own team of AI agents, in a chat app.**
 
@@ -11,9 +11,9 @@ Local-first · desktop + Android companion · voice calls that describe real act
 ![Electron](https://img.shields.io/badge/Electron-desktop-2B2E3A?logo=electron&logoColor=9FEAF9)
 ![Android](https://img.shields.io/badge/Android-companion-3DDC84?logo=android&logoColor=white)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
-![Hackathon](https://img.shields.io/badge/hackathon-2026-8A2BE2)
+[![Quality](https://github.com/VishruthSai123/seeds-hackathon/actions/workflows/quality.yml/badge.svg)](https://github.com/VishruthSai123/seeds-hackathon/actions/workflows/quality.yml)
 
-[Live site](https://seeds-ai.vercel.app/) · [Full buildable source](https://github.com/VishruthSai123/seeds-source) · [License](LICENSE)
+[Evaluation guide](EVALUATION.md) · [Architecture](ARCHITECTURE.md) · [Code map](CODE_MAP.md) · [Testing](TESTING.md) · [Accessibility](ACCESSIBILITY.md) · [Security](SECURITY.md) · [Live site](https://seeds-ai.vercel.app/)
 
 </div>
 
@@ -25,15 +25,15 @@ Local-first · desktop + Android companion · voice calls that describe real act
 
 Seeds is a local-first chat app where every contact is a real AI agent. Each bot runs through Claude Code, Codex, Grok, Cursor, a custom ACP agent, or a local/OpenAI-compatible model. It has its own model, memory, working folder, tools, computer, and approval rules.
 
-The complete buildable desktop + Android application lives in the companion repository:
+The complete buildable desktop + Android application lives in the main repository:
 
-**https://github.com/VishruthSai123/seeds-source**
+**https://github.com/VishruthSai123/seeds**
 
-This repository contains the exact code the evaluator needs to judge the hackathon feature, plus a runnable demo. It is intentionally small so the narration implementation and its integration points are visible without scrolling through generated assets, tests, or documentation media.
+This repository contains the exact code the evaluator needs to judge the hackathon feature, plus two runnable checks. It is intentionally small so the narration implementation and its integration points are visible without scrolling through generated assets, tests, or documentation media.
 
 ## The hackathon feature: truthful call narration
 
-During a call, Seeds speaks the assistant's **own pre-tool sentence** for the action it is about to take. There is no extra model call, no canned progress loop, and no generic “working on it” line.
+During a call, Seeds speaks the assistant's **own pre-tool sentence** for the action it is about to take. There is no extra model call, no canned progress loop, and no generic "working on it" line.
 
 - The server extracts the sentence from the assistant text that streams before a tool call.
 - The sentence is attached to the tool activity as `narration`.
@@ -57,26 +57,29 @@ During a call, Seeds speaks the assistant's **own pre-tool sentence** for the ac
 | 9 | [`android/app/src/main/kotlin/com/openmausbot/companion/ui/CallScreen.kt`](android/app/src/main/kotlin/com/openmausbot/companion/ui/CallScreen.kt) | Phone call UI and TTS display. |
 | 10 | [`android/app/src/main/kotlin/com/openmausbot/companion/ui/MessageRow.kt`](android/app/src/main/kotlin/com/openmausbot/companion/ui/MessageRow.kt) | Phone chat activity chip. |
 
-## Run the narration demo
+## Run the checks
 
 No install is needed. Node 24+:
 
-```bash
-node --experimental-strip-types demo/narration-demo.ts
+```sh
+node --experimental-strip-types scripts/verify-narration.ts
+node --experimental-strip-types scripts/verify-tracker.ts
+```
+
+Or both:
+
+```sh
+npm run verify
 ```
 
 Expected output:
 
 ```text
-one sentence before a shell action
-  -> I'll list the current folder and tell you what changed.
-a result is never narrated
-  -> (silent)
-a second action with no new sentence stays silent
-  -> (silent)
+narration verified: 6 cases, 2 keys
+tracker verified: 4 cases
 ```
 
-This demo imports the same `shared/live-narration.ts` used by the server, so the evaluator runs the real extraction logic, not a copy.
+The first check imports the same `shared/live-narration.ts` used by the server. The second drives the real per-thread `AssistantNarrationTracker`. The evaluator runs the actual extraction and dedupe logic, not a copy.
 
 ## Screenshot
 
@@ -99,9 +102,17 @@ flowchart LR
 
 The desktop app owns the local server. The Android app connects to a companion sidecar that relays the same conversations and approvals. The narration field travels with the activity, so the chat chip and the spoken line come from the same sentence.
 
-## What the full app adds
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the sequence and module boundaries.
 
-The companion repository includes the complete desktop app, local server, Electron shell, companion sidecar, Android project, build scripts, icons, and site. This repository keeps the evaluated feature code and its integration points directly readable.
+## Testing, security, and accessibility
+
+- **Testing:** two zero-dependency checks and a CI workflow. See [`TESTING.md`](TESTING.md).
+- **Security:** approvals, secret redaction, paired devices, and local-first data. See [`SECURITY.md`](SECURITY.md).
+- **Accessibility:** live regions for narration/status, accessible call controls, keyboard and focus handling, and TalkBack semantics. See [`ACCESSIBILITY.md`](ACCESSIBILITY.md).
+
+## Evaluation
+
+The rubric-aligned evidence map is in [`EVALUATION.md`](EVALUATION.md). It covers Code Quality, Security, Efficiency, Testing, Accessibility, and Problem Statement Alignment.
 
 ## License
 
